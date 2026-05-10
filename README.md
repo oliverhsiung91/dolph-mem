@@ -118,12 +118,36 @@ tools/
 templates/            # CLAUDE.md, AGENTS.md, config templates
 ```
 
-## Why File-Based?
+## Comparison with Other Memory Systems
 
-- **Git-friendly** — diff, blame, revert memory alongside code
-- **Inspectable** — open in any editor, no special tooling
-- **Offline** — works without network or services
-- **Portable** — copy `memory/` to share context between repos
+| | **dolph-mem** | **claude-mem** | **mem0** | **Zep** | **Letta/MemGPT** |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **Storage** | Markdown files | SQLite + compressed | Vector DB + Graph DB | Knowledge Graph + DB | Managed server |
+| **Offline** | ✅ | ❌ (API-based) | ⚠️ (self-host only) | ❌ (server-based) | ❌ (server-based) |
+| **Git-friendly** | ✅ diff/blame/revert | ❌ binary DB | ❌ | ❌ | ❌ |
+| **Zero dependencies** | ✅ stdlib only | ✅ plugin | ❌ vector DB needed | ❌ server needed | ❌ server needed |
+| **Semantic search** | ✅ ChromaDB opt-in | ✅ built-in | ✅ built-in | ✅ built-in | ✅ built-in |
+| **Cross-agent** | ✅ Claude + Codex + any CLI | ⚠️ Claude Code only | ✅ universal | ✅ SDK-based | ⚠️ Letta framework |
+| **Session tracking** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Hook auto-capture** | ✅ | ✅ | ❌ | ❌ | ❌ |
+| **Human-readable** | ✅ plain Markdown | ❌ compressed SQLite | ❌ | ❌ | ❌ |
+| **Setup** | Copy + install script | Plugin install | pip + DB config | Docker/server | Docker/server |
+| **License** | MIT | MIT | MIT | Apache 2.0 | MIT |
+
+### When to Choose Dolph-Mem
+
+- You want **memory that lives in Git** alongside your code
+- You work **offline** or in air-gapped environments
+- You use **multiple AI coding agents** (Claude Code, Codex, etc.)
+- You want **zero infrastructure** — no database, no server, no API keys
+- You need **human-readable** memory that anyone on the team can inspect
+
+### When to Choose Others
+
+- **claude-mem** — Claude Code only, want AI-compressed memory with minimal setup
+- **mem0** — Building AI apps with any LLM, need graph + vector hybrid at scale
+- **Zep** — Production chatbots needing sub-200ms memory retrieval with knowledge graphs
+- **Letta/MemGPT** — Long-running autonomous agents that need stateful context management
 
 ## License
 
@@ -208,12 +232,36 @@ python /path/to/your/repo/scripts/memory_maintain.py search-obs "解析器"
 | `PROJECT_MEMORY_ROOT` | 当前目录 | 项目仓库根路径 |
 | `PROJECT_MEMORY_USE_CHROMADB` | 未启用 | 设为 `1` 启用语义搜索 |
 
-### 为什么选择文件存储？
+### 与其他记忆系统的对比
 
-- **Git 友好** — 可 diff、blame、revert，随代码一起管理
-- **可检查** — 任何编辑器都能打开，无需特殊工具
-- **离线可用** — 无需网络或后台服务
-- **可移植** — 复制 `memory/` 目录即可在仓库间共享上下文
+| | **dolph-mem** | **claude-mem** | **mem0** | **Zep** | **Letta/MemGPT** |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **存储方式** | Markdown 文件 | SQLite + 压缩 | 向量DB + 图数据库 | 知识图谱 + DB | 托管服务 |
+| **离线使用** | ✅ | ❌（依赖 API） | ⚠️（需自建） | ❌（需服务器） | ❌（需服务器） |
+| **Git 友好** | ✅ 可 diff/blame/revert | ❌ 二进制数据库 | ❌ | ❌ | ❌ |
+| **零依赖** | ✅ 仅需标准库 | ✅ 插件安装 | ❌ 需要向量数据库 | ❌ 需要服务器 | ❌ 需要服务器 |
+| **语义搜索** | ✅ ChromaDB 可选 | ✅ 内置 | ✅ 内置 | ✅ 内置 | ✅ 内置 |
+| **跨 Agent** | ✅ Claude + Codex + 任意 CLI | ⚠️ 仅 Claude Code | ✅ 通用 | ✅ SDK 接入 | ⚠️ Letta 框架 |
+| **会话追踪** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Hook 自动捕获** | ✅ | ✅ | ❌ | ❌ | ❌ |
+| **人类可读** | ✅ 纯 Markdown | ❌ 压缩 SQLite | ❌ | ❌ | ❌ |
+| **安装方式** | 复制 + 安装脚本 | 插件安装 | pip + 数据库配置 | Docker/服务器 | Docker/服务器 |
+| **许可证** | MIT | MIT | MIT | Apache 2.0 | MIT |
+
+### 什么时候选 Dolph-Mem
+
+- 你想让记忆**随 Git 一起管理**，可以 diff、revert
+- 你需要**离线工作**或在隔离环境中使用
+- 你使用**多种 AI 编程助手**（Claude Code、Codex 等）
+- 你想要**零基础设施** —— 不需要数据库、服务器或 API Key
+- 你需要**人类可读**的记忆，团队任何人都能查看
+
+### 什么时候选其他方案
+
+- **claude-mem** — 仅用 Claude Code，需要 AI 压缩记忆、极简安装
+- **mem0** — 构建多 LLM 应用，需要图+向量混合大规模存储
+- **Zep** — 生产级聊天机器人，需要知识图谱和亚 200ms 检索
+- **Letta/MemGPT** — 长期运行的自主 Agent，需要有状态上下文管理
 
 ### 许可证
 
