@@ -9,6 +9,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)]()
 [![Zero Dependencies](https://img.shields.io/badge/Core-Zero%20Dependencies-lightgrey.svg)]()
+[![GitHub Stars](https://img.shields.io/github/stars/oliverhsiung91/dolph-mem?style=social)](https://github.com/oliverhsiung91/dolph-mem)
+
+<!-- SEO keywords: AI coding memory, Claude Code memory plugin, Codex memory, agent memory system, file-based memory, cross-agent memory, session persistence, project memory management -->
 
 </div>
 
