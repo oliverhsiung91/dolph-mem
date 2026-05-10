@@ -31,25 +31,15 @@ Dolph-Mem is a file-based memory system for AI coding agents (Claude Code, Codex
 
 ### Option 1: Claude Code Plugin (Recommended)
 
-Add dolph-mem as a marketplace source in your Claude Code settings (`~/.claude/settings.json`):
+```bash
+# Add dolph-mem marketplace
+claude plugin marketplace add oliverhsiung91/dolph-mem
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "dolph-mem": {
-      "source": {
-        "source": "github",
-        "repo": "oliverhsiung91/dolph-mem"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "dolph-mem@": true
-  }
-}
+# Install the plugin
+claude plugin install dolph-mem
+
+# Restart Claude Code — Setup hook auto-installs memory files
 ```
-
-Restart Claude Code — the Setup hook will auto-install memory files into your project.
 
 ### Option 2: Manual Install
 
@@ -207,25 +197,15 @@ Dolph-Mem 是一个面向 AI 编程助手（Claude Code、Codex 等）的文件�
 
 #### 方式一：Claude Code 插件（推荐）
 
-在 Claude Code 设置（`~/.claude/settings.json`）中添加 dolph-mem 为 marketplace 源：
+```bash
+# 添加 dolph-mem marketplace
+claude plugin marketplace add oliverhsiung91/dolph-mem
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "dolph-mem": {
-      "source": {
-        "source": "github",
-        "repo": "oliverhsiung91/dolph-mem"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "dolph-mem@": true
-  }
-}
+# 安装插件
+claude plugin install dolph-mem
+
+# 重启 Claude Code — Setup hook 会自动安装记忆文件
 ```
-
-重启 Claude Code — Setup hook 会自动安装记忆文件到你的项目中。
 
 #### 方式二：手动安装
 
