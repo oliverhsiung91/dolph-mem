@@ -27,9 +27,44 @@ Dolph-Mem is a file-based memory system for AI coding agents (Claude Code, Codex
 
 **Why "Dolph-Mem"?** Dolphins use echolocation to find things in vast oceans. Dolph-Mem does the same for your project history — pinpointing the right context across hundreds of sessions.
 
-## Quick Start
+## Installation
+
+### Option 1: Claude Code Plugin (Recommended)
+
+Add dolph-mem as a marketplace source in your Claude Code settings (`~/.claude/settings.json`):
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "dolph-mem": {
+      "source": {
+        "source": "github",
+        "repo": "oliverhsiung91/dolph-mem"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "dolph-mem@": true
+  }
+}
+```
+
+Restart Claude Code — the Setup hook will auto-install memory files into your project.
+
+### Option 2: Manual Install
 
 ```bash
+git clone https://github.com/oliverhsiung91/dolph-mem.git
+python dolph-mem/tools/install_skill.py --target /path/to/your/repo --agent both
+```
+
+### Verify
+
+```bash
+python /path/to/your/repo/scripts/memory_maintain.py status
+```
+
+## Quick Start
 # Install into your project
 python tools/install_skill.py --target /path/to/your/repo --agent both
 
@@ -168,9 +203,44 @@ Dolph-Mem 是一个面向 AI 编程助手（Claude Code、Codex 等）的文件�
 
 **为什么叫 Dolph-Mem？** 海豚用回声定位在浩瀚海洋中精准定位目标。Dolph-Mem 做同样的事 —— 在数百次会话的历史中精准找到你需要的上下文。
 
-### 快速开始
+### 安装
+
+#### 方式一：Claude Code 插件（推荐）
+
+在 Claude Code 设置（`~/.claude/settings.json`）中添加 dolph-mem 为 marketplace 源：
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "dolph-mem": {
+      "source": {
+        "source": "github",
+        "repo": "oliverhsiung91/dolph-mem"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "dolph-mem@": true
+  }
+}
+```
+
+重启 Claude Code — Setup hook 会自动安装记忆文件到你的项目中。
+
+#### 方式二：手动安装
 
 ```bash
+git clone https://github.com/oliverhsiung91/dolph-mem.git
+python dolph-mem/tools/install_skill.py --target /path/to/your/repo --agent both
+```
+
+#### 验证
+
+```bash
+python /path/to/your/repo/scripts/memory_maintain.py status
+```
+
+### 快速开始
 # 安装到你的项目
 python tools/install_skill.py --target /path/to/your/repo --agent both
 

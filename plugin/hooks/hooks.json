@@ -1,6 +1,18 @@
 {
-  "description": "Project Memory Skill hooks for auto-capture and context injection",
+  "description": "Dolph-Mem hooks for auto-capture, session management, and setup",
   "hooks": {
+    "Setup": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "_R=\"${CLAUDE_PLUGIN_ROOT}\"; [ -z \"$_R\" ] && _R=\"$(dirname \"$0\")/..\"; bash \"$_R/../scripts/setup.sh\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "matcher": "startup|clear|compact",

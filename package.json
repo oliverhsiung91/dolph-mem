@@ -1,0 +1,26 @@
+{
+  "name": "dolph-mem",
+  "version": "0.1.0",
+  "description": "Dolphin-smart memory for AI coding agents — structured observations, 3-layer search, session persistence",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "ai-agents",
+    "memory",
+    "mcp",
+    "session-persistence",
+    "context-compression",
+    "markdown",
+    "developer-tools"
+  ],
+  "author": "Dolph-Mem Contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oliverhsiung91/dolph-mem.git"
+  },
+  "homepage": "https://github.com/oliverhsiung91/dolph-mem#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
