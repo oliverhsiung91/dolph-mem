@@ -1,300 +1,220 @@
-# Project Memory Skill
+<div align="center">
 
-File-based memory that survives across agent sessions. Record observations, search past work, and maintain project continuity without a vector database.
+# 🐬 Dolph-Mem
 
-Works with both **Claude Code** and **Codex** agents sharing the same memory files.
+**Dolphin-Smart Memory for AI Coding Agents**
+
+像海豚的回声定位一样，精准找回每一次会话的记忆。
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)]()
+[![Zero Dependencies](https://img.shields.io/badge/Core-Zero%20Dependencies-lightgrey.svg)]()
+
+</div>
+
+---
+
+**English** | [中文](#中文文档)
+
+---
+
+## What is Dolph-Mem?
+
+Dolph-Mem is a file-based memory system for AI coding agents (Claude Code, Codex, etc.). It records observations, searches past work, and maintains project continuity across sessions — without a vector database.
+
+**Why "Dolph-Mem"?** Dolphins use echolocation to find things in vast oceans. Dolph-Mem does the same for your project history — pinpointing the right context across hundreds of sessions.
 
 ## Quick Start
 
 ```bash
-# Install into a project repo
-python skills/project-memory-skill/tools/install_skill.py --target /path/to/repo --agent both
+# Install into your project
+python tools/install_skill.py --target /path/to/your/repo --agent both
 
 # Check memory state
-python /path/to/repo/scripts/memory_maintain.py status
+python /path/to/your/repo/scripts/memory_maintain.py status
 
 # Record an observation
-python /path/to/repo/scripts/memory_maintain.py observe --type feature --title "Add streaming parser"
+python /path/to/your/repo/scripts/memory_maintain.py observe \
+  --type feature \
+  --title "Add streaming parser"
 
 # Search past observations
-python /path/to/repo/scripts/memory_maintain.py search-obs "parser refactor"
+python /path/to/your/repo/scripts/memory_maintain.py search-obs "parser"
 ```
 
-## What Problem This Solves
+## Key Features
 
-Long-running agent-assisted projects break down in predictable ways:
+| Feature | Description |
+|---------|-------------|
+| **Structured Observations** | 6 types: feature, bugfix, discovery, decision, change, refactor |
+| **3-Layer Search** | Token-efficient: index → timeline → full details |
+| **Session Tracking** | Auto-start/end sessions, group observations by work period |
+| **Hook Auto-Capture** | Automatically records file changes during sessions |
+| **12 MCP Tools** | Full Claude Code integration via MCP server |
+| **Cross-Agent** | Works with Claude Code, Codex, and any CLI agent |
+| **ChromaDB Opt-In** | Semantic vector search when you need it, keyword search by default |
+| **Zero Dependencies** | Core CLI requires only Python standard library |
 
-- Active context gets bloated
-- Important decisions disappear into chat history
-- Tasks spread across disconnected sessions
-- Agents lose continuity after a restart
-
-This skill gives you a local-first, Markdown-native memory workflow that keeps work resumable without heavy infrastructure.
-
-## Structured Observations
-
-Observations are the core data unit. Each has a type, title, narrative, and optional metadata (facts, concepts, file references). They are stored as YAML frontmatter blocks in `memory/log.md`:
-
-```markdown
----
-id: 42
-type: feature
-title: "Add streaming parser for large files"
-session_id: "2026-05-08_143000"
-timestamp: "2026-05-08T14:35:00"
-facts:
-  - "Parser handles files over 1GB without loading into memory"
-concepts:
-  - "streaming"
-  - "memory efficiency"
-files_read:
-  - "src/parser.py"
-files_modified:
-  - "src/streaming_parser.py"
----
-
-Implemented a streaming variant of the base parser that processes
-records in fixed-size chunks instead of loading the full file.
----
-
-```
-
-### Six Observation Types
+## Observation Types
 
 | Type | Emoji | Use When |
 |------|-------|----------|
-| `feature` | :purple_circle: | New capability added |
-| `bugfix` | :red_circle: | Bug found and fixed |
-| `discovery` | :blue_circle: | Something learned about the codebase |
-| `decision` | :balance_scale: | Architectural or design choice made |
-| `change` | :white_check_mark: | General modification |
-| `refactor` | :arrows_counterclockwise: | Code restructured without behavior change |
+| `feature` | 🟣 | New capability added |
+| `bugfix` | 🔴 | Bug found and fixed |
+| `discovery` | 🔵 | Something learned about the codebase |
+| `decision` | ⚖️ | Architectural or design choice made |
+| `change` | ✅ | General modification |
+| `refactor` | 🔄 | Code restructured without behavior change |
 
-## 3-Layer Search Workflow
+## 3-Layer Search
 
-Searching observations uses a token-efficient 3-layer pattern to avoid loading full details for irrelevant results:
+Token-efficient search that avoids loading irrelevant data:
 
-**Layer 1: `search-obs`** -- Returns a compact index (~50 tokens per result) with ID, type emoji, title, and timestamp. Use this to find candidate IDs.
-
-```bash
-python scripts/memory_maintain.py search-obs "parser" --limit 10
 ```
-
-**Layer 2: `timeline`** -- Given an anchor ID, returns observations before and after it with short summaries. Use this to understand context around a result.
-
-```bash
-python scripts/memory_maintain.py timeline 42 --before 3 --after 3
+Layer 1: search-obs "parser"     → Compact index with IDs (~50 tokens each)
+Layer 2: timeline 42             → Context window around an anchor
+Layer 3: get-obs 42 43 45        → Full details for filtered IDs
 ```
-
-**Layer 3: `get-obs`** -- Returns full observation details (narrative, facts, concepts, file lists) for specific IDs. Only call this for the filtered results you actually need.
-
-```bash
-python scripts/memory_maintain.py get-obs 42 43 45
-```
-
-With ChromaDB enabled, Layer 1 uses semantic vector search. Without it, all layers fall back to keyword matching against `memory/log.md`.
 
 ## Session Management
 
-Sessions track which observations belong to the same working period.
-
 ```bash
-# Start a session (returns session ID like 2026-05-08_143000)
+# Start session → all observations get tagged with session_id
 python scripts/memory_maintain.py session start --project "my-project"
 
-# Active session is stored in memory/.active_session
-# All observations recorded during the session carry the session_id
-
-# End the session (counts observations, writes summary)
-python scripts/memory_maintain.py session end --summary "Completed streaming parser feature"
+# End session → writes summary, counts observations
+python scripts/memory_maintain.py session end --summary "Completed parser feature"
 ```
 
-Only one session can be active at a time. Session metadata is stored in `memory/sessions/YYYY-MM-DD_HHMMSS.md`.
+## Cross-Agent Support
 
-## Hook Auto-Capture
-
-Three hooks integrate with Claude Code's lifecycle:
-
-| Hook | Trigger | Behavior |
-|------|---------|----------|
-| **SessionStart** | Agent startup, clear, or compact | Starts a new session automatically |
-| **PostToolUse** | After any Write/Edit/MultiEdit | Records a `change` observation for the modified file (5-second throttle) |
-| **Stop** | Agent session ends | Ends the active session and writes a summary |
-
-Hooks are configured in `plugin/hooks/hooks.json`. The PostToolUse hook only captures when an active session exists, so it does not create noise in unsessioned workflows.
-
-## 12 MCP Tools
-
-The MCP server (`plugin/mcp_server.py`) exposes these tools for Claude Code:
-
-**Legacy tools:**
-
-| Tool | Purpose |
-|------|---------|
-| `memory_status` | Task counts, log sizes, topic health, warnings |
-| `memory_lint` | Hygiene checks: oversized files, orphans, missing next steps |
-| `memory_done` | Append session summary to log, optionally archive |
-| `memory_archive` | Rotate log or done items past thresholds |
-| `memory_next` | Suggest next task from TASKS.md |
-| `memory_search` | Keyword search across all memory files |
-
-**Observation tools:**
-
-| Tool | Layer | Purpose |
-|------|-------|---------|
-| `memory_observe` | Write | Record a structured observation |
-| `memory_search_observations` | 1 | Search observation index (~50 tokens each) |
-| `memory_timeline` | 2 | Context window around an anchor ID |
-| `memory_get_observations` | 3 | Full details for specific IDs |
-| `memory_start_session` | Session | Begin a new tracked session |
-| `memory_end_session` | Session | End active session with summary |
-
-## CLI Commands
-
-All commands go through `scripts/memory_maintain.py`:
-
-**Legacy commands:**
-
-```
-status              Print memory state summary
-lint                Check for hygiene warnings
-done                Append session log entry
-archive             Rotate log or tasks when thresholds exceeded
-next                Suggest next task to work on
-search <query>      Keyword search across memory files
-```
-
-**Observation commands:**
-
-```
-observe             Record a structured observation
-search-obs <query>  Layer 1: search observation index
-timeline <id>       Layer 2: context around an observation
-get-obs <ids...>    Layer 3: full observation details
-session start       Start a new session
-session end         End the active session
-session status      Show the current active session
-```
-
-All commands accept `--json` for machine-readable output.
-
-### Observe example
-
-```bash
-python scripts/memory_maintain.py observe \
-  --type feature \
-  --title "Add retry logic for API calls" \
-  --narrative "Implemented exponential backoff with jitter" \
-  --fact "Max 3 retries before hard failure" \
-  --concept "resilience" \
-  --file-read "src/api_client.py" \
-  --file-modified "src/retry.py"
-```
-
-## ChromaDB Semantic Search (Opt-In)
-
-By default, observation search uses keyword matching against `memory/log.md`. For semantic search, enable ChromaDB:
-
-```bash
-export PROJECT_MEMORY_USE_CHROMADB=1
-pip install chromadb>=0.4.0
-```
-
-When enabled:
-
-- Observations are stored in both `memory/log.md` (for Git visibility) and ChromaDB (for vector search)
-- `search-obs` uses embedding-based similarity, with keyword fallback if semantic returns nothing
-- Uses the `all-MiniLM-L6-v2` model (runs fully locally, no API key needed)
-- ChromaDB data lives in `memory/observations/`
-
-Without ChromaDB, all search operations fall back to keyword matching. Zero data loss.
+| Agent | Integration |
+|-------|-------------|
+| **Claude Code** | MCP tools via `plugin/mcp_server.py`, auto-capture hooks, `CLAUDE.md` |
+| **Codex** | Native adaptor via `.agents/skills/.../SKILL.md`, `AGENTS.md` |
+| **Any agent** | Direct CLI: `python scripts/memory_maintain.py` |
 
 ## Configuration
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `PROJECT_MEMORY_ROOT` | Current working directory | Root of the project repo |
-| `PROJECT_MEMORY_USE_CHROMADB` | unset (disabled) | Set to `1` to enable ChromaDB |
-
-Threshold defaults (configurable via CLI flags):
-
-| Threshold | Default | Meaning |
-|-----------|---------|---------|
-| `--in-progress-max` | 5 | Warn if In Progress tasks exceed this |
-| `--done-archive-threshold` | 8 | Archive completed tasks when count exceeds this |
-| `--log-max-lines` | 200 | Archive log when line count exceeds this |
-| `--progress-max-lines` | 120 | Warn if PROGRESS.md exceeds this |
-| `--topic-max-lines` | 250 | Warn if any topic page exceeds this |
+| `PROJECT_MEMORY_ROOT` | Current directory | Root of the project repo |
+| `PROJECT_MEMORY_USE_CHROMADB` | disabled | Set `1` to enable semantic search |
 
 ## Repository Layout
 
 ```
-TASKS.md                          # Active task index
-PROGRESS.md                       # Long-running progress notes
-DECISIONS.md                      # Architectural decisions
-ERROR_LOG.md                      # Error log
 memory/
-  index.md                        # Topic index
-  log.md                          # Observation log (YAML frontmatter)
-  .active_session                 # Current session marker
-  .last_capture                   # Hook throttle timestamp
-  sessions/
-    YYYY-MM-DD_HHMMSS.md          # Session metadata
-  daily/
-    YYYY-MM-DD.md                 # Daily session notes
-  topics/
-    *.md                          # Compiled topic pages
-  observations/                   # ChromaDB storage (opt-in)
-  archive/
-    memory_log_YYYY_MM.md         # Archived log entries
-    tasks_done_YYYY_QN.md         # Archived completed tasks
+  log.md              # Observation log (YAML frontmatter)
+  sessions/           # Session metadata
+  topics/             # Compiled topic pages
 scripts/
-  memory_maintain.py              # CLI entry point
-  obs_store.py                    # ChromaDB observation store
-tools/
-  install_skill.py                # Project installer
-  package_skill.py                # Packaging utility
-  slash.py                        # Slash command router
+  memory_maintain.py  # CLI entry point
 plugin/
-  mcp_server.py                   # MCP server for Claude Code
-  start_mcp.sh                    # MCP launcher
-  hooks/                          # Auto-capture hooks
-    hooks.json
-    post_tool_use.py
-    stop.py
+  mcp_server.py       # MCP server for Claude Code
+  hooks/              # Auto-capture hooks
+tools/
+  install_skill.py    # Project installer
+templates/            # CLAUDE.md, AGENTS.md, config templates
 ```
 
-## Zero External Dependencies
+## Why File-Based?
 
-By default, the CLI and observation system require only Python standard library. No pip install needed.
-
-- **ChromaDB** is opt-in (`PROJECT_MEMORY_USE_CHROMADB=1`); without it, all features work with file-based keyword search
-- **MCP server** requires `mcp>=1.0.0` (only needed for Claude Code tool integration)
-- The core `memory_maintain.py` CLI has zero third-party dependencies
-
-## Cross-Agent Support
-
-The same memory files can be shared across agents:
-
-- **Claude Code** -- MCP tools via `plugin/mcp_server.py`, auto-capture hooks, instructions via `CLAUDE.md`
-- **Codex** -- Codex-native adaptor via `.agents/skills/.../SKILL.md`, instructions via `AGENTS.md`
-- **Any agent** -- Direct CLI usage of `scripts/memory_maintain.py`
-
-## Why File-Based Instead of RAG-First?
-
-This project intentionally uses local Markdown files with optional ChromaDB, rather than a database-first design.
-
-Benefits of the file-based default:
-
-- **Git-friendly** -- diff, blame, and revert memory alongside code
-- **Inspectable** -- open in any editor, no special tooling needed
-- **Offline** -- works without network or services running
-- **Portable** -- copy the `memory/` directory to share context between repos
-- **Agent-readable** -- any LLM can read Markdown without extra infrastructure
-- **Upgrade path** -- ChromaDB semantic search is an additive opt-in, not a replacement
-
-The observation log uses YAML frontmatter in `memory/log.md`, so it remains human-readable and Git-diffable while being machine-parseable. When ChromaDB is enabled, it mirrors the data for vector search but the Markdown file remains the canonical source of truth.
+- **Git-friendly** — diff, blame, revert memory alongside code
+- **Inspectable** — open in any editor, no special tooling
+- **Offline** — works without network or services
+- **Portable** — copy `memory/` to share context between repos
 
 ## License
 
-MIT. See `LICENSE`.
+MIT
+
+---
+
+<a id="中文文档"></a>
+
+## 中文文档
+
+### Dolph-Mem 是什么？
+
+Dolph-Mem 是一个面向 AI 编程助手（Claude Code、Codex 等）的文件记忆系统。它可以记录观察、搜索历史工作、跨会话保持项目上下文 —— 无需向量数据库。
+
+**为什么叫 Dolph-Mem？** 海豚用回声定位在浩瀚海洋中精准定位目标。Dolph-Mem 做同样的事 —— 在数百次会话的历史中精准找到你需要的上下文。
+
+### 快速开始
+
+```bash
+# 安装到你的项目
+python tools/install_skill.py --target /path/to/your/repo --agent both
+
+# 查看记忆状态
+python /path/to/your/repo/scripts/memory_maintain.py status
+
+# 记录一条观察
+python /path/to/your/repo/scripts/memory_maintain.py observe \
+  --type feature \
+  --title "添加流式解析器"
+
+# 搜索历史观察
+python /path/to/your/repo/scripts/memory_maintain.py search-obs "解析器"
+```
+
+### 核心特性
+
+| 特性 | 说明 |
+|------|------|
+| **结构化观察** | 6 种类型：功能、修复、发现、决策、变更、重构 |
+| **三层搜索** | 省Token设计：索引 → 时间线 → 完整详情 |
+| **会话追踪** | 自动开始/结束会话，按工作周期归组观察 |
+| **Hook 自动捕获** | 会话期间自动记录文件修改 |
+| **12 个 MCP 工具** | 通过 MCP 服务器完整集成 Claude Code |
+| **跨 Agent** | 支持 Claude Code、Codex 和任意 CLI agent |
+| **ChromaDB 可选** | 需要时启用语义向量搜索，默认关键词搜索 |
+| **零依赖** | 核心 CLI 仅需 Python 标准库 |
+
+### 观察类型
+
+| 类型 | 图标 | 使用场景 |
+|------|------|----------|
+| `feature` | 🟣 | 新增功能 |
+| `bugfix` | 🔴 | 发现并修复 bug |
+| `discovery` | 🔵 | 对代码库的新发现 |
+| `decision` | ⚖️ | 架构或设计决策 |
+| `change` | ✅ | 一般性修改 |
+| `refactor` | 🔄 | 不改变行为的代码重构 |
+
+### 三层搜索
+
+省 Token 的高效搜索，避免加载无关数据：
+
+```
+第一层: search-obs "解析器"    → 紧凑索引，每条约 50 tokens
+第二层: timeline 42           → 锚点前后的上下文窗口
+第三层: get-obs 42 43 45      → 筛选后 ID 的完整详情
+```
+
+### 跨 Agent 支持
+
+| Agent | 集成方式 |
+|-------|----------|
+| **Claude Code** | MCP 工具 + 自动捕获 Hook + `CLAUDE.md` |
+| **Codex** | 原生适配器 + `AGENTS.md` |
+| **任意 Agent** | 直接 CLI：`python scripts/memory_maintain.py` |
+
+### 配置
+
+| 变量 | 默认值 | 用途 |
+|------|--------|------|
+| `PROJECT_MEMORY_ROOT` | 当前目录 | 项目仓库根路径 |
+| `PROJECT_MEMORY_USE_CHROMADB` | 未启用 | 设为 `1` 启用语义搜索 |
+
+### 为什么选择文件存储？
+
+- **Git 友好** — 可 diff、blame、revert，随代码一起管理
+- **可检查** — 任何编辑器都能打开，无需特殊工具
+- **离线可用** — 无需网络或后台服务
+- **可移植** — 复制 `memory/` 目录即可在仓库间共享上下文
+
+### 许可证
+
+MIT
