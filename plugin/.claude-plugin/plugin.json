@@ -1,0 +1,17 @@
+{
+  "name": "dolph-mem",
+  "version": "0.1.0",
+  "description": "Dolphin-smart memory for AI coding agents — structured observations, 3-layer search, session persistence",
+  "author": {
+    "name": "Dolph-Mem Contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "session-persistence",
+    "context-compression"
+  ]
+}

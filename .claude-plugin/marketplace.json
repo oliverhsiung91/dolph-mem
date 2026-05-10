@@ -1,0 +1,17 @@
+{
+  "name": "dolph-mem",
+  "owner": {
+    "name": "Dolph-Mem Contributors"
+  },
+  "metadata": {
+    "description": "Dolphin-smart memory for AI coding agents (Claude Code, Codex, etc.)"
+  },
+  "plugins": [
+    {
+      "name": "dolph-mem",
+      "version": "0.1.0",
+      "source": "./plugin",
+      "description": "File-based memory governance with structured observations, 3-layer search, and session persistence for AI coding agents"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "commands": [
+    {
+      "name": "/memory-status",
+      "description": "Show current memory status and warnings",
+      "entrypoint": "python tools/slash.py /memory-status --json"
+    },
+    {
+      "name": "/memory-lint",
+      "description": "Run memory hygiene checks",
+      "entrypoint": "python tools/slash.py /memory-lint --json"
+    },
+    {
+      "name": "/memory-done",
+      "description": "Append a session summary to memory log",
+      "entrypoint": "python tools/slash.py /memory-done --title \"...\" --item \"...\" --auto-archive"
+    },
+    {
+      "name": "/memory-archive",
+      "description": "Archive log or completed tasks when needed",
+      "entrypoint": "python tools/slash.py /memory-archive --json"
+    },
+    {
+      "name": "/memory-next",
+      "description": "Suggest the next task to focus on",
+      "entrypoint": "python tools/slash.py /memory-next --json"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "commands": [
+    "/memory-status",
+    "/memory-lint",
+    "/memory-done",
+    "/memory-archive",
+    "/memory-next"
+  ]
+}

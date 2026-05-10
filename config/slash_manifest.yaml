@@ -1,0 +1,21 @@
+version: 1
+skill: project-memory-skill
+agent_compatibility:
+  - codex
+  - claude
+commands:
+  - name: /memory-status
+    description: Show current memory status and warnings
+    run: python tools/slash.py /memory-status --json
+  - name: /memory-lint
+    description: Run memory hygiene checks
+    run: python tools/slash.py /memory-lint --json
+  - name: /memory-done
+    description: Append a session summary to memory log
+    run: python tools/slash.py /memory-done --title "..." --item "..." --auto-archive
+  - name: /memory-archive
+    description: Archive log or completed tasks when needed
+    run: python tools/slash.py /memory-archive --json
+  - name: /memory-next
+    description: Suggest the next task to focus on
+    run: python tools/slash.py /memory-next --json

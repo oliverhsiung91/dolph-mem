@@ -1,0 +1,7 @@
+{
+  "use_chromadb": false,
+  "hook_auto_capture": true,
+  "hook_throttle_seconds": 5,
+  "log_max_lines": 200,
+  "in_progress_max": 5
+}

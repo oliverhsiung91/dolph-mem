@@ -1,0 +1,21 @@
+{
+  "paths": {
+    "tasks": "TASKS.md",
+    "progress": "PROGRESS.md",
+    "memory_index": "memory/index.md",
+    "memory_log": "memory/log.md",
+    "topics_dir": "memory/topics",
+    "archive_dir": "memory/archive"
+  },
+  "thresholds": {
+    "in_progress_max": 5,
+    "done_archive_threshold": 8,
+    "log_max_lines": 200,
+    "progress_max_lines": 120,
+    "topic_max_lines": 250
+  },
+  "topic_requirements": [
+    "Goal",
+    "Next Steps"
+  ]
+}
