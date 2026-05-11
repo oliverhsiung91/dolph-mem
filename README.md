@@ -148,23 +148,39 @@ templates/            # CLAUDE.md, AGENTS.md, config templates
 
 ## Comparison with Other Memory Systems
 
-| | **dolph-mem** | **claude-mem** | **mem0** | **Zep** | **Letta/MemGPT** |
-|---|:---:|:---:|:---:|:---:|:---:|
-| **Storage** | Markdown files | SQLite + compressed | Vector DB + Graph DB | Knowledge Graph + DB | Managed server |
-| **Offline** | ✅ | ❌ (API-based) | ⚠️ (self-host only) | ❌ (server-based) | ❌ (server-based) |
-| **Git-friendly** | ✅ diff/blame/revert | ❌ binary DB | ❌ | ❌ | ❌ |
-| **Zero dependencies** | ✅ stdlib only | ✅ plugin | ❌ vector DB needed | ❌ server needed | ❌ server needed |
-| **Semantic search** | ✅ ChromaDB opt-in | ✅ built-in | ✅ built-in | ✅ built-in | ✅ built-in |
-| **Cross-agent** | ✅ Claude + Codex + any CLI | ⚠️ Claude Code only | ✅ universal | ✅ SDK-based | ⚠️ Letta framework |
-| **Session tracking** | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Hook auto-capture** | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Human-readable** | ✅ plain Markdown | ❌ compressed SQLite | ❌ | ❌ | ❌ |
-| **Setup** | Copy + install script | Plugin install | pip + DB config | Docker/server | Docker/server |
-| **License** | MIT | MIT | MIT | Apache 2.0 | MIT |
+| | **dolph-mem** | **Codex Built-in** | **claude-mem** | **mem0** | **Zep** | **Letta/MemGPT** |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Storage** | Markdown files | `~/.codex/memories/` | SQLite + compressed | Vector DB + Graph DB | Knowledge Graph + DB | Managed server |
+| **Offline** | ✅ | ✅ | ❌ (API-based) | ⚠️ (self-host only) | ❌ (server-based) | ❌ (server-based) |
+| **Git-friendly** | ✅ diff/blame/revert | ❌ user directory | ❌ binary DB | ❌ | ❌ | ❌ |
+| **Team sharing** | ✅ commit & share | ❌ per-user only | ❌ per-user | ⚠️ | ⚠️ | ⚠️ |
+| **Zero dependencies** | ✅ stdlib only | ✅ built-in | ✅ plugin | ❌ vector DB needed | ❌ server needed | ❌ server needed |
+| **Semantic search** | ✅ ChromaDB opt-in | ✅ built-in | ✅ built-in | ✅ built-in | ✅ built-in | ✅ built-in |
+| **Cross-agent** | ✅ Claude + Codex + any CLI | ❌ Codex only | ⚠️ Claude Code only | ✅ universal | ✅ SDK-based | ⚠️ Letta framework |
+| **Session tracking** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Hook auto-capture** | ✅ | ✅ auto-extract | ✅ | ❌ | ❌ | ❌ |
+| **Human-readable** | ✅ plain Markdown | ❌ generated state | ❌ compressed SQLite | ❌ | ❌ | ❌ |
+| **Setup** | Copy + install script | Enable in config | Plugin install | pip + DB config | Docker/server | Docker/server |
+| **License** | MIT | Proprietary | MIT | MIT | Apache 2.0 | MIT |
+
+### Dolph-Mem vs Codex Built-in Memory
+
+Codex has a built-in `/memories` feature that auto-extracts context from sessions. **They're complementary, not competing:**
+
+| | **Codex Built-in** | **Dolph-Mem** |
+|---|---|---|
+| Scope | Per-user preferences & habits | Per-project structured observations |
+| Location | `~/.codex/memories/` (user dir) | `memory/` (project repo) |
+| Generation | AI auto-extracts from threads | User records with CLI/MCP |
+| Team sharing | ❌ private to each user | ✅ commit to Git, team sees it |
+| Best for | "I prefer TypeScript", "always use strict mode" | "Fixed null pointer in auth module", "chose PostgreSQL over MongoDB" |
+
+Use **both together**: Codex built-in remembers your personal style, dolph-mem records what actually happened in the project.
 
 ### When to Choose Dolph-Mem
 
 - You want **memory that lives in Git** alongside your code
+- You need **team-shared** memory — everyone sees the same project history
 - You work **offline** or in air-gapped environments
 - You use **multiple AI coding agents** (Claude Code, Codex, etc.)
 - You want **zero infrastructure** — no database, no server, no API keys
@@ -172,6 +188,7 @@ templates/            # CLAUDE.md, AGENTS.md, config templates
 
 ### When to Choose Others
 
+- **Codex built-in** — Personal preferences, zero setup, Codex-only workflow
 - **claude-mem** — Claude Code only, want AI-compressed memory with minimal setup
 - **mem0** — Building AI apps with any LLM, need graph + vector hybrid at scale
 - **Zep** — Production chatbots needing sub-200ms memory retrieval with knowledge graphs
@@ -287,23 +304,39 @@ python /path/to/your/repo/scripts/memory_maintain.py search-obs "解析器"
 
 ### 与其他记忆系统的对比
 
-| | **dolph-mem** | **claude-mem** | **mem0** | **Zep** | **Letta/MemGPT** |
-|---|:---:|:---:|:---:|:---:|:---:|
-| **存储方式** | Markdown 文件 | SQLite + 压缩 | 向量DB + 图数据库 | 知识图谱 + DB | 托管服务 |
-| **离线使用** | ✅ | ❌（依赖 API） | ⚠️（需自建） | ❌（需服务器） | ❌（需服务器） |
-| **Git 友好** | ✅ 可 diff/blame/revert | ❌ 二进制数据库 | ❌ | ❌ | ❌ |
-| **零依赖** | ✅ 仅需标准库 | ✅ 插件安装 | ❌ 需要向量数据库 | ❌ 需要服务器 | ❌ 需要服务器 |
-| **语义搜索** | ✅ ChromaDB 可选 | ✅ 内置 | ✅ 内置 | ✅ 内置 | ✅ 内置 |
-| **跨 Agent** | ✅ Claude + Codex + 任意 CLI | ⚠️ 仅 Claude Code | ✅ 通用 | ✅ SDK 接入 | ⚠️ Letta 框架 |
-| **会话追踪** | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Hook 自动捕获** | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **人类可读** | ✅ 纯 Markdown | ❌ 压缩 SQLite | ❌ | ❌ | ❌ |
-| **安装方式** | 复制 + 安装脚本 | 插件安装 | pip + 数据库配置 | Docker/服务器 | Docker/服务器 |
-| **许可证** | MIT | MIT | MIT | Apache 2.0 | MIT |
+| | **dolph-mem** | **Codex 内置 Memory** | **claude-mem** | **mem0** | **Zep** | **Letta/MemGPT** |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **存储方式** | Markdown 文件 | `~/.codex/memories/` | SQLite + 压缩 | 向量DB + 图数据库 | 知识图谱 + DB | 托管服务 |
+| **离线使用** | ✅ | ✅ | ❌（依赖 API） | ⚠️（需自建） | ❌（需服务器） | ❌（需服务器） |
+| **Git 友好** | ✅ 可 diff/blame/revert | ❌ 用户目录 | ❌ 二进制数据库 | ❌ | ❌ | ❌ |
+| **团队共享** | ✅ 提交后团队共享 | ❌ 仅限个人 | ❌ 仅限个人 | ⚠️ | ⚠️ | ⚠️ |
+| **零依赖** | ✅ 仅需标准库 | ✅ 内置 | ✅ 插件安装 | ❌ 需要向量数据库 | ❌ 需要服务器 | ❌ 需要服务器 |
+| **语义搜索** | ✅ ChromaDB 可选 | ✅ 内置 | ✅ 内置 | ✅ 内置 | ✅ 内置 | ✅ 内置 |
+| **跨 Agent** | ✅ Claude + Codex + 任意 CLI | ❌ 仅 Codex | ⚠️ 仅 Claude Code | ✅ 通用 | ✅ SDK 接入 | ⚠️ Letta 框架 |
+| **会话追踪** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Hook 自动捕获** | ✅ | ✅ 自动提取 | ✅ | ❌ | ❌ | ❌ |
+| **人类可读** | ✅ 纯 Markdown | ❌ 生成状态 | ❌ 压缩 SQLite | ❌ | ❌ | ❌ |
+| **安装方式** | 复制 + 安装脚本 | config.toml 启用 | 插件安装 | pip + 数据库配置 | Docker/服务器 | Docker/服务器 |
+| **许可证** | MIT | 专有 | MIT | MIT | Apache 2.0 | MIT |
+
+### Dolph-Mem vs Codex 内置 Memory
+
+Codex 有内置的 `/memories` 功能，可以从会话中自动提取上下文。**它们是互补的，不是竞争关系：**
+
+| | **Codex 内置** | **Dolph-Mem** |
+|---|---|---|
+| 范围 | 个人偏好和习惯 | 项目级结构化观察 |
+| 位置 | `~/.codex/memories/`（用户目录） | `memory/`（项目仓库内） |
+| 生成方式 | AI 自动从会话提取 | 用户通过 CLI/MCP 主动记录 |
+| 团队共享 | ❌ 每人独立 | ✅ 提交到 Git，团队可见 |
+| 适合记 | "我偏好 TypeScript"、"总是用 strict 模式" | "修复了 auth 模块空指针"、"选了 PostgreSQL 而非 MongoDB" |
+
+**两者搭配使用**：Codex 内置记住你的个人风格，dolph-mem 记录项目中实际发生了什么。
 
 ### 什么时候选 Dolph-Mem
 
 - 你想让记忆**随 Git 一起管理**，可以 diff、revert
+- 你需要**团队共享**记忆 — 所有人看到同一份项目历史
 - 你需要**离线工作**或在隔离环境中使用
 - 你使用**多种 AI 编程助手**（Claude Code、Codex 等）
 - 你想要**零基础设施** —— 不需要数据库、服务器或 API Key
@@ -311,6 +344,7 @@ python /path/to/your/repo/scripts/memory_maintain.py search-obs "解析器"
 
 ### 什么时候选其他方案
 
+- **Codex 内置** — 个人偏好记忆，零配置，仅用 Codex
 - **claude-mem** — 仅用 Claude Code，需要 AI 压缩记忆、极简安装
 - **mem0** — 构建多 LLM 应用，需要图+向量混合大规模存储
 - **Zep** — 生产级聊天机器人，需要知识图谱和亚 200ms 检索
